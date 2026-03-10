@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String       @id @default(cuid())
+  name       String
+  email      String       @unique
+  password   String
+  role       Role         @default(EMPLOYEE)
+  department String?
+  active     Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  records    TimeRecord[]
+
+  @@map("users")
+}
+
+model TimeRecord {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id])
+  type      RecordType
+  timestamp DateTime   @default(now())
+  lat       Float?
+  lng       Float?
+  ip        String?
+  notes     String?
+
+  @@map("time_records")
+}
+
+enum Role {
+  EMPLOYEE
+  MANAGER
+}
+
+enum RecordType {
+  IN
+  OUT
+  BREAK_START
+  BREAK_END
+}
